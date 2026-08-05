@@ -1,0 +1,20 @@
+target/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Logs & uploads
+logs/
+uploads/
+
+# Env
+.env
+
+# OS
+.DS_Store

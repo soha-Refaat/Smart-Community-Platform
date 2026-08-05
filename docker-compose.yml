@@ -1,0 +1,63 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: scp-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+      MYSQL_DATABASE: ${DB_NAME:-smart_community}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  mongo:
+    image: mongo:7
+    container_name: scp-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: scp-phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+    ports:
+      - "8081:80"
+    depends_on:
+      - mysql
+
+  mongo-express:
+    image: mongo-express:latest
+    container_name: scp-mongo-express
+    restart: unless-stopped
+    environment:
+      ME_CONFIG_MONGODB_SERVER: mongo
+    ports:
+      - "8082:8081"
+    depends_on:
+      - mongo
+
+  # Uncomment once the app image is built (Phase 5):
+  # app:
+  #   build: .
+  #   container_name: scp-app
+  #   restart: unless-stopped
+  #   ports:
+  #     - "8080:8080"
+  #   environment:
+  #     DB_HOST: mysql
+  #     MONGO_HOST: mongo
+  #   depends_on:
+  #     - mysql
+  #     - mongo
+
+volumes:
+  mysql_data:
+  mongo_data:
