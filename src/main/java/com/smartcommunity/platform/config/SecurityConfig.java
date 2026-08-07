@@ -58,6 +58,8 @@ public class SecurityConfig {
                         // Requests can be read by any authenticated role, created only by Family/Admin.
                         .requestMatchers("GET", "/api/requests/**").authenticated()
                         .requestMatchers("POST", "/api/requests").hasAnyRole("FAMILY", "ADMIN")
+                        .requestMatchers("PUT", "/api/requests/**").hasAnyRole("FAMILY", "ADMIN")
+                        .requestMatchers("DELETE", "/api/requests/**").hasAnyRole("FAMILY", "ADMIN")
 
                         .anyRequest().authenticated()
                 )
