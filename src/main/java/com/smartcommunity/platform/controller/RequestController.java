@@ -43,7 +43,7 @@ public class RequestController {
     }
 
     @GetMapping("/mine")
-    public ResponseEntity<RequestResponseDto> myRequests(
+    public ResponseEntity<Page<RequestResponseDto>> myRequests(
             @AuthenticationPrincipal UserPrincipal currentUser,
             @PageableDefault(size = 20) Pageable pageable){
         return ResponseEntity.ok(requestService.myRequests(currentUser,pageable));

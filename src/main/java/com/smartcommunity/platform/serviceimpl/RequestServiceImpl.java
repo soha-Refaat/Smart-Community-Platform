@@ -57,9 +57,9 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
-    public RequestResponseDto myRequests(UserPrincipal currentUser, Pageable pageable) {
+    public Page<RequestResponseDto> myRequests(UserPrincipal currentUser, Pageable pageable) {
         var spec = RequestSpecifications.withFilters(null, null, null, null, currentUser.getId());
-        return (RequestResponseDto) requestRepository.findAll(spec, pageable).map(this::toDto);
+        return  requestRepository.findAll(spec, pageable).map(this::toDto);
     }
 
     @Override

@@ -17,7 +17,7 @@ public interface RequestService {
 
     Page<RequestResponseDto> search(String city, Category category, Priority priority, RequestStatus status, Pageable pageable);
 
-    RequestResponseDto myRequests(UserPrincipal currentUser, Pageable pageable);
+    Page<RequestResponseDto> myRequests(UserPrincipal currentUser, Pageable pageable);
 
     RequestResponseDto getById(Long id);
 
