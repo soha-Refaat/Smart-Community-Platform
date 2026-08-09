@@ -1,11 +1,15 @@
 package com.smartcommunity.platform.controller;
 
+import com.smartcommunity.platform.dto.AssignmentResponseDto;
+import com.smartcommunity.platform.dto.RatingResponseDto;
 import com.smartcommunity.platform.dto.RequestCreateDto;
 import com.smartcommunity.platform.dto.RequestResponseDto;
 import com.smartcommunity.platform.model.Category;
 import com.smartcommunity.platform.model.Priority;
 import com.smartcommunity.platform.model.RequestStatus;
 import com.smartcommunity.platform.security.UserPrincipal;
+import com.smartcommunity.platform.service.AssignmentService;
+import com.smartcommunity.platform.service.RatingService;
 import com.smartcommunity.platform.service.RequestService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -25,6 +29,8 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "Requests", description = "Create, browse, update and delete help requests")
 public class RequestController {
     private final RequestService requestService;
+    private final AssignmentService assignmentService;
+    private final RatingService ratingService;
 
     @PostMapping
     public ResponseEntity<RequestResponseDto> create(@Valid @RequestBody RequestCreateDto request,
@@ -67,5 +73,16 @@ public class RequestController {
     public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal currentUser) {
         requestService.delete(id, currentUser);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/assignment")
+    public ResponseEntity<AssignmentResponseDto> getAssignment(@PathVariable Long id) {
+        return ResponseEntity.ok(assignmentService.getByRequestId(id));
+    }
+
+    /** The family's rating for this request, once given. */
+    @GetMapping("/{id}/rating")
+    public ResponseEntity<RatingResponseDto> getRating(@PathVariable Long id) {
+        return ResponseEntity.ok(ratingService.getByRequestId(id));
     }
 }
