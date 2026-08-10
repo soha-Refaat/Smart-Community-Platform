@@ -3,6 +3,8 @@ package com.smartcommunity.platform.serviceimpl;
 import com.smartcommunity.platform.dto.RequestCreateDto;
 import com.smartcommunity.platform.dto.RequestResponseDto;
 import com.smartcommunity.platform.exception.ResourceNotFoundException;
+import com.smartcommunity.platform.service.ActivityLogService;
+import com.smartcommunity.platform.service.NotificationService;
 import com.smartcommunity.platform.util.RequestSpecifications;
 import org.springframework.security.access.AccessDeniedException;
 import com.smartcommunity.platform.model.*;
@@ -26,6 +28,8 @@ public class RequestServiceImpl implements RequestService {
 
     private final UserRepository userRepository;
     private final RequestRepository requestRepository;
+    private final ActivityLogService activityLogService;
+    private final NotificationService notificationService;
     @Override
     public RequestResponseDto create(RequestCreateDto dto, UserPrincipal currentUser) {
         User owner = userRepository.findById(currentUser.getId())
@@ -46,6 +50,8 @@ public class RequestServiceImpl implements RequestService {
 
         log.info("Request created: id={}, owner={}, category={}, city={}",
                 saved.getId(), owner.getEmail(), saved.getCategory(), saved.getCity());
+
+        activityLogService.log(saved.getId(), "Request Created", owner.getEmail());
         return toDto(saved);
     }
 
@@ -130,6 +136,14 @@ public class RequestServiceImpl implements RequestService {
         Request saved = requestRepository.save(request);
         log.info("Request approved: id={}, by admin={}", saved.getId(), adminUser.getEmail());
 
+        activityLogService.log(saved.getId(), "Request Approved", adminUser.getEmail());
+
+        notificationService.notify(
+                saved.getUser().getId(),
+                "Your request has been approved",
+                "Your request \"" + saved.getTitle() + "\" has been approved and is now available to volunteers."
+        );
+
         return toDto(saved);
     }
 
@@ -150,6 +164,14 @@ public class RequestServiceImpl implements RequestService {
 
         Request saved = requestRepository.save(request);
         log.info("Request rejected: id={}, by admin={}, reason={}", saved.getId(), adminUser.getEmail(), reason);
+
+        activityLogService.log(saved.getId(), "Request Rejected", adminUser.getEmail());
+
+        notificationService.notify(
+                saved.getUser().getId(),
+                "Your request has been rejected",
+                "Your request \"" + saved.getTitle() + "\" has been rejected. Reason: " + reason
+        );
 
         return toDto(saved);
     }

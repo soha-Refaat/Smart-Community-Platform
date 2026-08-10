@@ -8,7 +8,9 @@ import com.smartcommunity.platform.repository.AssignmentRepository;
 import com.smartcommunity.platform.repository.RequestRepository;
 import com.smartcommunity.platform.repository.UserRepository;
 import com.smartcommunity.platform.security.UserPrincipal;
+import com.smartcommunity.platform.service.ActivityLogService;
 import com.smartcommunity.platform.service.AssignmentService;
+import com.smartcommunity.platform.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
@@ -27,6 +29,8 @@ public class AssignmentServiceImpl implements AssignmentService {
     private final AssignmentRepository assignmentRepository;
     private final RequestRepository requestRepository;
     private final UserRepository userRepository;
+    private final ActivityLogService activityLogService;
+    private final NotificationService notificationService;
 
     @Override
     @Transactional
@@ -58,6 +62,13 @@ public class AssignmentServiceImpl implements AssignmentService {
 
         log.info("Request accepted: requestId={}, volunteer={}", requestId, volunteer.getEmail());
 
+        activityLogService.log(requestId,"Request accepted", volunteer.getName());
+        notificationService.notify(
+                request.getUser().getId(),
+                "Your request has been accepted",
+                "Volunteer " + volunteer.getName() + " has started working on your request \""
+                        + request.getTitle() + "\""
+        );
         return toDto(saved);
 
     }
@@ -98,6 +109,13 @@ public class AssignmentServiceImpl implements AssignmentService {
 
         log.info("Request completed: requestId={}, volunteer={}", requestId, volunteerPrincipal.getUsername());
 
+        activityLogService.log(requestId, "Request Completed", assignment.getVolunteer().getName());
+
+        notificationService.notify(
+                request.getUser().getId(),
+                "Your request has been completed",
+                "Your request \"" + request.getTitle() + "\" has been completed successfully. We would appreciate your feedback."
+        );
         return toDto(saved);
     }
     @Override

@@ -11,6 +11,7 @@ import com.smartcommunity.platform.model.User;
 import com.smartcommunity.platform.model.UserStatus;
 import com.smartcommunity.platform.repository.UserRepository;
 import com.smartcommunity.platform.security.JwtUtil;
+import com.smartcommunity.platform.service.ActivityLogService;
 import com.smartcommunity.platform.service.AuthService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ActivityLogService activityLogService;
     private final JwtUtil jwtUtil;
 
     /**
@@ -54,6 +56,8 @@ public class AuthServiceImpl implements AuthService {
         User saved = userRepository.save(user);
         log.info("New user registered: id={}, email={}, role={}, status={}",
                 saved.getId(),saved.getEmail(),saved.getRole(),saved.getStatus());
+
+        activityLogService.log(null, "User Registered", saved.getEmail());
 
         String token = jwtUtil.generateToken(saved.getId(), saved.getEmail(), saved.getRole().name());
 
@@ -86,6 +90,8 @@ public class AuthServiceImpl implements AuthService {
         }
 
         log.info("User logged in: id={}, email={}, role={}", user.getId(), user.getEmail(), user.getRole());
+
+        activityLogService.log(null,"User logged in", user.getEmail());
 
         String token = jwtUtil.generateToken(user.getId(),user.getEmail(),user.getRole().name());
 
