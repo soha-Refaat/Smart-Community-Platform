@@ -29,7 +29,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public Long getUnreadCount(Long userId) {
-        return notificationRepository.CountByReceiverIdAndIsReadFalse(userId);
+        return notificationRepository.countByReceiverIdAndIsReadFalse(userId);
     }
 
     @Override

@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface NotificationRepository extends MongoRepository<Notification,String> {
     List<Notification> findByReceiverIdOrderByCreatedAtDesc(Long receiverId);
-    long CountByReceiverIdAndIsReadFalse(Long receiverId);
+    long countByReceiverIdAndIsReadFalse(Long receiverId);
 }
