@@ -2,7 +2,9 @@ package com.smartcommunity.platform.config;
 
 import com.smartcommunity.platform.security.JwtAuthenticationEntryPoint;
 import com.smartcommunity.platform.security.JwtAuthenticationFilter;
+import com.smartcommunity.platform.security.OAuth2LoginSuccessHandler;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -14,6 +16,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
@@ -29,6 +32,9 @@ import java.util.List;
 public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
+    private final OAuth2LoginSuccessHandler auth2LoginSuccessHandler;
+
+    private final ObjectProvider<ClientRegistrationRepository> clientRegistrationRepositoryProvider;
 
     private static final String[] PUBLIC_ENDPOINTS = {
             "/api/auth/**",
@@ -36,7 +42,9 @@ public class SecurityConfig {
             "/swagger-ui/**",
             "/swagger-ui.html",
             "/v3/api-docs/**",
-            "/ws/**"
+            "/ws/**",
+            "/oauth2/**", // Google login kick-off, Phase 5
+            "/login/oauth2/code/**" // Google login callback, Phase 5
     };
 
     @Bean
@@ -62,8 +70,12 @@ public class SecurityConfig {
                         .requestMatchers("DELETE", "/api/requests/**").hasAnyRole("FAMILY", "ADMIN")
 
                         .anyRequest().authenticated()
-                )
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                );
+        // Only enable "Continue with Google" when it's actually configured.
+        if (clientRegistrationRepositoryProvider.getIfAvailable() != null) {
+            http.oauth2Login(oauth2 -> oauth2.successHandler(auth2LoginSuccessHandler));
+        }
+        http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
 

@@ -7,6 +7,7 @@ import com.smartcommunity.platform.mongo.NotificationRepository;
 import com.smartcommunity.platform.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +19,8 @@ import java.util.List;
 @Log4j2
 public class NotificationServiceImpl implements NotificationService {
     private final NotificationRepository notificationRepository;
+    private final SimpMessagingTemplate messagingTemplate;
+
     @Override
     public List<NotificationResponseDto> getMyNotifications(Long userId) {
         return notificationRepository.findByReceiverIdOrderByCreatedAtDesc(userId)
@@ -46,13 +49,16 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     public void notify(Long receiverId, String title, String message) {
         try{
-            notificationRepository.save(Notification.builder()
-                            .receiverId(receiverId)
-                            .title(title)
-                            .message(message)
-                            .isRead(false)
-                            .createdAt(LocalDateTime.now())
-                            .build());
+            Notification saved = notificationRepository.save(Notification.builder()
+                                    .receiverId(receiverId)
+                                    .title(title)
+                                    .message(message)
+                                    .isRead(false)
+                                    .createdAt(LocalDateTime.now())
+                                    .build());
+
+            // Live push over WebSocket/STOMP; the client subscribes to its own id's topic.
+            messagingTemplate.convertAndSend("/topic/notifications/" + receiverId, toDto(saved));
 
         }catch (Exception ex){
             log.warn("Failed to create notification (receiverId={}): {}", receiverId, ex.getMessage());

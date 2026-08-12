@@ -1,6 +1,7 @@
 version: "3.9"
 
 services:
+
   mysql:
     image: mysql:8.0
     container_name: scp-mysql
@@ -29,7 +30,7 @@ services:
     environment:
       PMA_HOST: mysql
     ports:
-      - "8081:80"
+      - "8082:80"
     depends_on:
       - mysql
 
@@ -40,24 +41,70 @@ services:
     environment:
       ME_CONFIG_MONGODB_SERVER: mongo
     ports:
-      - "8082:8081"
+      - "8083:8085"
     depends_on:
       - mongo
 
-  # Uncomment once the app image is built (Phase 5):
-  # app:
-  #   build: .
-  #   container_name: scp-app
-  #   restart: unless-stopped
-  #   ports:
-  #     - "8080:8080"
-  #   environment:
-  #     DB_HOST: mysql
-  #     MONGO_HOST: mongo
-  #   depends_on:
-  #     - mysql
-  #     - mongo
+  app:
+    build: .
+    container_name: scp-app
+    restart: unless-stopped
+
+    ports:
+      - "8085:8085"
+
+    environment:
+      # =========================
+      # MySQL
+      # =========================
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-smart_community}
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+
+      # =========================
+      # MongoDB
+      # =========================
+      MONGO_HOST: mongo
+      MONGO_PORT: 27017
+      MONGO_DB: ${MONGO_DB:-smart_community_logs}
+
+      # =========================
+      # JWT
+      # =========================
+      JWT_SECRET: ${JWT_SECRET:-change-this-super-long-secret-key-in-production-please}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+
+      # =========================
+      # File Upload
+      # =========================
+      UPLOAD_DIR: /app/uploads
+
+      # =========================
+      # OAuth2
+      # =========================
+      OAUTH2_REDIRECT_URI: ${OAUTH2_REDIRECT_URI:-http://localhost:3000/oauth-callback}
+
+      # =========================
+      # Mail
+      # =========================
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+
+    volumes:
+      - app_uploads:/app/uploads
+      - app_logs:/app/logs
+
+    depends_on:
+      - mysql
+      - mongo
+
 
 volumes:
   mysql_data:
   mongo_data:
+  app_uploads:
+  app_logs:
