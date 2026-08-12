@@ -73,16 +73,21 @@ public class StatisticsRepository {
 
     public Map<String, Long> findRequestCountsBreakdown() {
         String sql = """
-                SELECT
-                    COUNT(*) AS total,
-                    SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END) AS completed,
-                    SUM(CASE WHEN status = 'OPEN' THEN 1 ELSE 0 END) AS open_count
-                FROM requests
-                """;
-        return jdbcTemplate.queryForMap(sql).entrySet().stream()
+            SELECT
+                COUNT(*) AS total,
+                SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END) AS completed,
+                SUM(CASE WHEN status = 'OPEN' THEN 1 ELSE 0 END) AS open
+            FROM requests
+            """;
+
+        return jdbcTemplate.queryForMap(sql)
+                .entrySet()
+                .stream()
                 .collect(java.util.stream.Collectors.toMap(
                         e -> e.getKey().toLowerCase(),
-                        e -> e.getValue() == null ? 0L : ((Number) e.getValue()).longValue()
+                        e -> e.getValue() == null
+                                ? 0L
+                                : ((Number) e.getValue()).longValue()
                 ));
     }
 

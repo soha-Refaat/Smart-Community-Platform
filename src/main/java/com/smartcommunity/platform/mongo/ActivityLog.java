@@ -1,6 +1,6 @@
 package com.smartcommunity.platform.mongo;
 
-import jakarta.persistence.Id;
+import org.springframework.data.annotation.Id;
 import lombok.*;
 import org.springframework.data.mongodb.core.mapping.Document;
 
