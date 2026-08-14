@@ -60,6 +60,7 @@ Today, when a family needs help — medical treatment, a wheelchair, school supp
 - 🤝 Volunteer assignment & completion tracking with proof-of-delivery photos
 - ⭐ Post-completion ratings
 - 📊 Admin statistics/reports (top city, most active volunteer, avg. completion time, category breakdown, completion rate)
+- 📈 Family dashboard summary (total / pending / open / in-progress / completed / rejected / cancelled counts for the caller's own requests)
 - 🔔 Real-time notifications (WebSocket) + persistent activity log
 - 📎 Real file uploads (request photos, proof-of-completion photos)
 - 🔍 Advanced filtering/search on requests (city, category, priority, status)
@@ -268,6 +269,7 @@ Google OAuth2 is **off by default** — the relevant block in `application.yml` 
 | POST | `/api/requests` | Family/Admin | Create a request |
 | GET | `/api/requests` | Authenticated | Search/filter requests (city, category, priority, status) |
 | GET | `/api/requests/mine` | Authenticated | My submitted requests |
+| GET | `/api/requests/mine/summary` | Authenticated | Dashboard summary counts for my own requests (total/pending/open/in-progress/completed/rejected/cancelled) |
 | GET / PUT / DELETE | `/api/requests/{id}` | Owner/Admin | View, update, or delete a request |
 | PUT | `/api/admin/requests/{id}/approve` | Admin | `PENDING → OPEN` |
 | PUT | `/api/admin/requests/{id}/reject` | Admin | `PENDING → REJECTED` |
