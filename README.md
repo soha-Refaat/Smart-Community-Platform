@@ -2,7 +2,7 @@
 
 A backend platform that connects **families in need**, **volunteers**, **NGOs**, and **administrators** in one organized, transparent system — replacing ad-hoc help requests posted on social media with a trackable, accountable workflow.
 
-![Java](https://img.shields.io/badge/Java-17-orange)
+![Java](https://img.shields.io/badge/Java-21-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.2-brightgreen)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-blue)
 ![MongoDB](https://img.shields.io/badge/MongoDB-7-green)
@@ -25,8 +25,6 @@ A backend platform that connects **families in need**, **volunteers**, **NGOs**,
 - [API Overview](#api-overview)
 - [Security Model](#security-model)
 - [Reports & Notifications](#reports--notifications)
-- [Roadmap](#roadmap)
-- [License](#license)
 
 ---
 
@@ -71,7 +69,7 @@ Today, when a family needs help — medical treatment, a wheelchair, school supp
 
 | Layer | Technology |
 |---|---|
-| Language / Runtime | Java 17, Spring Boot 3.3.2 |
+| Language / Runtime | Java 21, Spring Boot 3.3.2 |
 | Web | Spring Web (REST), Spring Validation |
 | Security | Spring Security, JWT (jjwt), OAuth2 Client (Google) |
 | Relational data | Spring Data JPA / Hibernate, MySQL 8 |
@@ -192,7 +190,7 @@ smart-community-platform/
 │   ├── exception/         # Custom exceptions + global exception handler
 │   └── util/              # Shared helpers (e.g. dynamic JPA specifications)
 └── src/main/resources/
-    ├── application.yml    # All configuration (MySQL, Mongo, JWT, mail, OAuth2, uploads)
+    ├── application.properties    # All configuration (MySQL, Mongo, JWT, mail, OAuth2, uploads)
     └── log4j2.xml          # Logging configuration
 ```
 
@@ -200,14 +198,14 @@ smart-community-platform/
 
 ### Prerequisites
 
-- Java 17+
+- Java 21+
 - Maven 3.9+ (or use your IDE's bundled Maven)
 - Docker & Docker Compose *(optional but recommended — spins up MySQL + MongoDB instantly)*
 
 ### 1. Clone & configure
 
 ```bash
-git clone <your-fork-url>
+git clone https://github.com/soha-Refaat/Smart-Community-Platform
 cd smart-community-platform
 cp .env.example .env
 ```
@@ -235,13 +233,13 @@ docker compose up -d --build
 ### 4. Verify
 
 ```
-GET http://localhost:8080/api/health
+GET http://localhost:8085/api/health
 ```
 ```json
 { "status": "UP", "service": "smart-community-platform", "timestamp": "..." }
 ```
 
-Interactive API docs: **http://localhost:8080/swagger-ui.html**
+Interactive API docs: **http://localhost:8085/swagger-ui.html**
 
 > **Note:** the very first `ADMIN` account must be inserted directly into the database — public registration only creates `FAMILY`, `VOLUNTEER`, or `NGO` accounts.
 
@@ -305,22 +303,3 @@ Full, always-current documentation: Swagger UI at `/swagger-ui.html`.
 - **Reports** (`/api/admin/statistics`) run as raw SQL via Spring JDBC — top city by request volume, most active volunteer, average completion time, requests-by-category breakdown, and completion rate.
 - **Notifications** are written to MongoDB *and* pushed live over WebSocket (`/topic/notifications/{userId}`) the moment a request changes state (approved, rejected, accepted, completed).
 - **Activity log** — a lightweight MongoDB audit trail of every significant event (registration, login, request created/approved/rejected, volunteer accepted, request completed).
-
-## Roadmap
-
-Built in five phases; all complete:
-
-- [x] **Phase 1** — Authentication, Spring Security, JWT
-- [x] **Phase 2** — Request entity & full CRUD (JPA/Hibernate)
-- [x] **Phase 3** — Volunteer accept/complete workflow + ratings
-- [x] **Phase 4** — Reports (Spring JDBC) + notifications/activity log (MongoDB)
-- [x] **Phase 5** — File uploads, WebSocket, Google OAuth2, full Docker packaging
-
-**Possible next steps** (not part of the original scope):
-- Transactional email on status changes (`spring-boot-starter-mail` is already a dependency)
-- Map view of requests by city (lat/lng would need to be added to `Request`)
-- Richer, per-field audit logging
-
-## License
-
-MIT — see [LICENSE](LICENSE) (add one before publishing, or replace with your preferred license).
