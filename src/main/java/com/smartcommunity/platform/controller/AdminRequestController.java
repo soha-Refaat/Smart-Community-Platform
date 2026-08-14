@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,12 +21,14 @@ public class AdminRequestController {
     private final RequestService requestService;
 
     @PutMapping("/{id}/approve")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<RequestResponseDto> approve(@PathVariable Long id ,
                                                       @AuthenticationPrincipal UserPrincipal admin){
         return ResponseEntity.ok(requestService.approve(id,admin));
     }
 
     @PutMapping("/{id}/reject")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<RequestResponseDto> reject(@PathVariable Long id,
                                                      @Valid  @RequestBody RejectRequestDto dto,
                                                      @AuthenticationPrincipal UserPrincipal admin){

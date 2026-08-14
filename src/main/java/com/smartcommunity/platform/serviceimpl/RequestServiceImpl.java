@@ -1,5 +1,6 @@
 package com.smartcommunity.platform.serviceimpl;
 
+import com.smartcommunity.platform.dto.FamilyDashboardDto;
 import com.smartcommunity.platform.dto.RequestCreateDto;
 import com.smartcommunity.platform.dto.RequestResponseDto;
 import com.smartcommunity.platform.exception.ResourceNotFoundException;
@@ -20,6 +21,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -174,6 +178,23 @@ public class RequestServiceImpl implements RequestService {
         );
 
         return toDto(saved);
+    }
+    @Override
+    public FamilyDashboardDto getDashboardSummary(UserPrincipal currentUser) {
+        List<Request> myRequests = requestRepository.findByUserId(currentUser.getId());
+
+        Map<RequestStatus, Long> counts = myRequests.stream()
+                .collect(Collectors.groupingBy(Request::getStatus, Collectors.counting()));
+
+        return FamilyDashboardDto.builder()
+                .totalRequests(myRequests.size())
+                .pending(counts.getOrDefault(RequestStatus.PENDING, 0L))
+                .open(counts.getOrDefault(RequestStatus.OPEN, 0L))
+                .inProgress(counts.getOrDefault(RequestStatus.IN_PROGRESS, 0L))
+                .completed(counts.getOrDefault(RequestStatus.COMPLETED, 0L))
+                .rejected(counts.getOrDefault(RequestStatus.REJECTED, 0L))
+                .cancelled(counts.getOrDefault(RequestStatus.CANCELLED, 0L))
+                .build();
     }
 
 //    Helpers....

@@ -1,5 +1,6 @@
 package com.smartcommunity.platform.service;
 
+import com.smartcommunity.platform.dto.FamilyDashboardDto;
 import com.smartcommunity.platform.dto.RequestCreateDto;
 import com.smartcommunity.platform.dto.RequestResponseDto;
 import com.smartcommunity.platform.model.Category;
@@ -28,4 +29,6 @@ public interface RequestService {
     RequestResponseDto approve(Long id, UserPrincipal admin);
 
     RequestResponseDto reject(Long id, String reason, UserPrincipal admin);
+
+    FamilyDashboardDto getDashboardSummary(UserPrincipal currentUser);
 }

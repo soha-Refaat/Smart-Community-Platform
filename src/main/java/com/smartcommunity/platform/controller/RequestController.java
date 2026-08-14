@@ -1,9 +1,6 @@
 package com.smartcommunity.platform.controller;
 
-import com.smartcommunity.platform.dto.AssignmentResponseDto;
-import com.smartcommunity.platform.dto.RatingResponseDto;
-import com.smartcommunity.platform.dto.RequestCreateDto;
-import com.smartcommunity.platform.dto.RequestResponseDto;
+import com.smartcommunity.platform.dto.*;
 import com.smartcommunity.platform.model.Category;
 import com.smartcommunity.platform.model.Priority;
 import com.smartcommunity.platform.model.RequestStatus;
@@ -75,6 +72,7 @@ public class RequestController {
         return ResponseEntity.noContent().build();
     }
 
+
     @GetMapping("/{id}/assignment")
     public ResponseEntity<AssignmentResponseDto> getAssignment(@PathVariable Long id) {
         return ResponseEntity.ok(assignmentService.getByRequestId(id));
@@ -84,5 +82,10 @@ public class RequestController {
     @GetMapping("/{id}/rating")
     public ResponseEntity<RatingResponseDto> getRating(@PathVariable Long id) {
         return ResponseEntity.ok(ratingService.getByRequestId(id));
+    }
+
+    @GetMapping("/mine/summary")
+    public ResponseEntity<FamilyDashboardDto> myDashboardSummary(@AuthenticationPrincipal UserPrincipal currentUser) {
+        return ResponseEntity.ok(requestService.getDashboardSummary(currentUser));
     }
 }

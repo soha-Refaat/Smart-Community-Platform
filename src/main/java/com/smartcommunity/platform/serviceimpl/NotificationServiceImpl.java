@@ -48,23 +48,33 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public void notify(Long receiverId, String title, String message) {
-        try{
-            Notification saved = notificationRepository.save(Notification.builder()
-                                    .receiverId(receiverId)
-                                    .title(title)
-                                    .message(message)
-                                    .isRead(false)
-                                    .createdAt(LocalDateTime.now())
-                                    .build());
 
-            // Live push over WebSocket/STOMP; the client subscribes to its own id's topic.
-            messagingTemplate.convertAndSend("/topic/notifications/" + receiverId, toDto(saved));
+        log.info(">>> NOTIFY CALLED");
+        log.info(">>> receiverId = {}", receiverId);
+        log.info(">>> title = {}", title);
 
-        }catch (Exception ex){
-            log.warn("Failed to create notification (receiverId={}): {}", receiverId, ex.getMessage());
-        }
+        Notification notification = Notification.builder()
+                .receiverId(receiverId)
+                .title(title)
+                .message(message)
+                .isRead(false)
+                .createdAt(LocalDateTime.now())
+                .build();
 
+        log.info(">>> Before Mongo save");
+
+        Notification saved = notificationRepository.save(notification);
+
+        log.info(">>> AFTER Mongo save");
+        log.info(">>> saved id = {}", saved.getId());
+        log.info(">>> saved receiverId = {}", saved.getReceiverId());
+
+        messagingTemplate.convertAndSend(
+                "/topic/notifications/" + receiverId,
+                toDto(saved)
+        );
     }
+
 
     private NotificationResponseDto toDto(Notification notification) {
         return NotificationResponseDto.builder()
